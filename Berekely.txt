@@ -1,0 +1,40 @@
+import random
+import time
+
+nodes=5
+
+clocks=[{'hours':random.randint(1, 12), 'minutes':random.randint(0, 59)} for i in range(nodes)]
+
+print("Original clocks:")
+for i,node in enumerate(clocks):
+  print(f"Node {i+1}={node['hours']}:{node['minutes']}")
+
+master=clocks[0]
+
+diff_minutes=[]
+for node in clocks:
+  node_time_minutes=node['hours']*60 + node['minutes']
+  masted_time_minutes=master['hours']*60 + master['minutes']
+  diff=node_time_minutes - masted_time_minutes
+  diff_minutes.append(diff)
+
+avg_diff=sum(diff_minutes)/nodes
+
+adjusted_clock=[]
+
+for node in clocks:
+  node_time_minutes=node['hours']*60 + node['minutes']
+  adjusted_time=node_time_minutes-avg_diff
+
+  hour=int(adjusted_time // 60) % 12
+  minutes=int(adjusted_time % 60)
+
+  adjusted_clock.append({
+      'hours':hour,
+      'minutes':minutes
+  })
+
+print("Adjusted Clock:")
+for i,node in enumerate(adjusted_clock):
+    print(f" Node{i}= {node['hours']}:{node['minutes']}")
+

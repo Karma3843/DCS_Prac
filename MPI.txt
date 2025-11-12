@@ -1,0 +1,37 @@
+#include <iostream>
+#include <vector>
+#include <mpi.h>
+using namespace std;
+
+int main(int argc, char** argv) {
+    MPI_Init(&argc, &argv);  // Start MPI
+
+    int rank, size;
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank); // Process ID
+    MPI_Comm_size(MPI_COMM_WORLD, &size); // Total processes
+
+    int N = 100; // total numbers to sum
+    int nums_per_proc = N / size; // numbers per process
+
+    // Each process stores its part
+    vector<int> local_nums(nums_per_proc);
+    for (int i = 0; i < nums_per_proc; i++) {
+        local_nums[i] = rank * nums_per_proc + i + 1; // fill with numbers
+    }
+
+    // Compute local sum
+    int local_sum = 0;
+    for (int num : local_nums) local_sum += num;
+    cout << "Process " << rank << " local sum = " << local_sum << endl;
+
+    // Gather sums at root
+    int total_sum = 0;
+    MPI_Reduce(&local_sum, &total_sum, 1, MPI_INT, MPI_SUM, 0, MPI_COMM_WORLD);
+
+    if (rank == 0) {
+        cout << "Total sum = " << total_sum << endl;
+    }
+
+    MPI_Finalize(); // End MPI
+    return 0;
+}

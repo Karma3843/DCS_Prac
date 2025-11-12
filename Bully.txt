@@ -1,0 +1,53 @@
+nodes=[{"id":i,"alive":True} for i in range(1,6)]
+
+coordinator_id=5
+
+def crash_node(node_id):
+  for node in nodes:
+    if node['id'] == node_id:
+      node['alive']=False
+
+  print(f"{node_id} Crashed.")
+
+
+def recover_node(node_id):
+  for node in nodes:
+    if node["id"]==node_id:
+      node['alive'] = True
+
+  print(f"{node_id} Node Recovered.")
+
+
+def announce_coordinator(winner_id):
+  global coordinator_id
+
+  coordinator_id=winner_id
+  print(f"{winner_id} is the new Coordinator!")
+  for node in nodes:
+    if node['alive'] and node['id'] != winner_id:
+      print(f"{winner_id} sent COORDINATOR message to {node['id']}")
+
+
+def start_election(initiator_id):
+  print(f"{initiator_id} started the Election Process.")
+  high_alive=False
+
+  for node in nodes:
+    if node['alive'] and node['id'] > initiator_id:
+      print(f"{initiator_id} send Election message to {node['id']}")
+      print(f"{node['id']} send OK message to {initiator_id}")
+      start_election(node['id'])
+      high_alive=True
+
+  if not high_alive:
+    announce_coordinator(initiator_id)
+
+
+print(f"Current Coordinator is {coordinator_id}")
+
+crash_node(coordinator_id)
+
+start_election(2)
+
+recover_node(5)
+
